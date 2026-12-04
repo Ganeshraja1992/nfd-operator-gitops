@@ -32,5 +32,7 @@ spec:
   triggers:
     - type: ConfigChange              # builds automatically when created or changed
   resources:
+    requests:
+      memory: 1Gi                     # CRC has little free memory; Go build can burst to the limit
     limits:
-      memory: 4Gi
+      memory: 3Gi
