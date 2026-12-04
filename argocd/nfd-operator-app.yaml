@@ -1,4 +1,5 @@
-# Argo CD Application: deploys the NFD operator from this GitHub repo to the CRC (OpenShift) cluster.
+# Argo CD Application: installs the Red Hat NFD operator on the CRC (OpenShift) cluster
+# through OLM, the same way the customer's ACM OperatorPolicy does.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -12,11 +13,16 @@ spec:
     path: deploy
   destination:
     name: crc                        # OpenShift CRC (api.crc.testing:6443)
-    namespace: node-feature-discovery-operator
+    namespace: openshift-nfd
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
-      - ServerSideApply=true         # operator CRDs are large
-      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:                           # the NFD instance waits until OLM has installed the operator
+      limit: 10
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
