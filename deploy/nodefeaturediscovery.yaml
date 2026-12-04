@@ -1,0 +1,14 @@
+# The NFD instance. The operator watches this and deploys nfd-master, nfd-worker and nfd-gc.
+apiVersion: nfd.kubernetes.io/v1
+kind: NodeFeatureDiscovery
+metadata:
+  name: nfd-instance
+  namespace: node-feature-discovery-operator
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"                                  # after the operator and its CRDs
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true  # CRD comes in the same sync
+spec:
+  instance: ""
+  operand:
+    image: registry.k8s.io/nfd/node-feature-discovery:v0.20.1
+    imagePullPolicy: IfNotPresent

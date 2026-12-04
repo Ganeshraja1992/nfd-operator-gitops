@@ -1,0 +1,22 @@
+# Argo CD Application: deploys the NFD operator from this GitHub repo to the CRC (OpenShift) cluster.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: nfd-operator
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Ganeshraja1992/nfd-operator-gitops.git
+    targetRevision: main
+    path: deploy
+  destination:
+    name: crc                        # OpenShift CRC (api.crc.testing:6443)
+    namespace: node-feature-discovery-operator
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true         # operator CRDs are large
+      - CreateNamespace=true
