@@ -4,6 +4,10 @@ kind: OperatorGroup
 metadata:
   name: openshift-nfd
   namespace: openshift-nfd
+  annotations:
+    # Let OLM retry a failed bundle unpack (e.g. a slow image pull on CRC) instead of
+    # leaving the Subscription stuck on BundleUnpackFailed.
+    operatorframework.io/bundle-unpack-min-retry-interval: 10m
 spec:
   targetNamespaces:
     - openshift-nfd
