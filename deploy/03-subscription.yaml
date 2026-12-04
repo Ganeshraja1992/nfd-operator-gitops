@@ -1,0 +1,15 @@
+# = OperatorPolicy spec.subscription + upgradeApproval: Automatic
+# The customer pins startingCSV nfd.4.20.0-202603051149 (OpenShift 4.20 catalog).
+# This cluster is OpenShift 4.21, whose catalog has only nfd.4.21.x, so startingCSV
+# is left out and OLM installs the current build from the stable channel.
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: nfd
+  namespace: openshift-nfd
+spec:
+  name: nfd
+  channel: stable
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+  installPlanApproval: Automatic

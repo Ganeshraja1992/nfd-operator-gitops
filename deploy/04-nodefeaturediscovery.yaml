@@ -1,0 +1,18 @@
+# NFD instance (from the operator's own example). The operator deploys nfd-master,
+# nfd-worker and nfd-gc from this.
+apiVersion: nfd.openshift.io/v1
+kind: NodeFeatureDiscovery
+metadata:
+  name: nfd-instance
+  namespace: openshift-nfd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"                                  # after the operator is installed
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true  # CRD is created by OLM
+spec:
+  operand:
+    imagePullPolicy: IfNotPresent
+    servicePort: 12000
+  workerConfig:
+    configData: |
+      core:
+        sleepInterval: 60s
