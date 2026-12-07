@@ -1,0 +1,17 @@
+# OLM Subscription for the NFD operator on PROD.
+# Every <...> value MUST be copied from the live prod object:
+#   oc get subscription -n openshift-nfd -o yaml
+# (or run ../export-prod.sh, which writes this file for you).
+# If any value differs from prod, the first Argo CD sync will change the operator.
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: <SUBSCRIPTION_NAME>            # metadata.name of the prod Subscription, usually nfd
+  namespace: openshift-nfd
+spec:
+  name: nfd                            # package name of the Red Hat NFD operator
+  channel: <CHANNEL>                   # spec.channel, usually stable
+  source: <CATALOG_SOURCE>             # spec.source, usually redhat-operators
+  sourceNamespace: openshift-marketplace
+  installPlanApproval: Manual          # upgrades only happen when someone approves the InstallPlan
+  startingCSV: <INSTALLED_CSV>         # status.installedCSV, e.g. nfd.4.20.0-202603051149

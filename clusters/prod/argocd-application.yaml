@@ -1,0 +1,59 @@
+# Argo CD objects that onboard the existing NFD operator on PROD.
+#
+# Apply this BY HAND, once, on the cluster running OpenShift GitOps for prod:
+#   oc apply -f argocd-application.yaml
+#
+# It is separate from argocd/nfd-operator-app.yaml, which is the CRC test app
+# (auto-sync with prune). Prod uses the safer settings below.
+#
+# Sync is MANUAL on purpose. Review the diff in the Argo CD UI, then press Sync.
+---
+# Dedicated project: this app can only touch the NFD objects in openshift-nfd.
+# It cannot create, change or delete anything cluster-scoped (CRDs, the
+# Namespace, ClusterRoles, node labels).
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: nfd-prod
+  namespace: openshift-gitops               # change if prod's Argo CD runs elsewhere
+spec:
+  description: Node Feature Discovery operator on prod (OLM-managed)
+  sourceRepos:
+    - https://github.com/Ganeshraja1992/nfd-operator-gitops.git
+  destinations:
+    - server: https://kubernetes.default.svc   # or the prod cluster's API URL if Argo CD runs on a hub
+      namespace: openshift-nfd
+  clusterResourceWhitelist: []                 # nothing cluster-scoped
+  namespaceResourceWhitelist:
+    - group: operators.coreos.com
+      kind: Subscription
+    - group: operators.coreos.com
+      kind: OperatorGroup
+    - group: nfd.openshift.io
+      kind: NodeFeatureDiscovery
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: nfd-operator-prod
+  namespace: openshift-gitops
+  # No resources-finalizer: deleting this Application must never delete the operator.
+spec:
+  project: nfd-prod
+  source:
+    repoURL: https://github.com/Ganeshraja1992/nfd-operator-gitops.git
+    targetRevision: main
+    path: clusters/prod/openshift-nfd
+  destination:
+    server: https://kubernetes.default.svc         # must match the AppProject destination
+    namespace: openshift-nfd
+  syncPolicy:
+    # Manual sync for onboarding. After it has run stable for a while, enable:
+    # automated:
+    #   prune: false        # keep false on prod: never auto-delete operator objects
+    #   selfHeal: true
+    syncOptions:
+      - ServerSideApply=true      # only takes ownership of fields in Git; leaves OLM-managed fields alone
+      - CreateNamespace=false     # namespace already exists
+      - PruneLast=true
+      - ApplyOutOfSyncOnly=true   # only touch objects that actually differ

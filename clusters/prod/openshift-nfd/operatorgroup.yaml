@@ -1,0 +1,15 @@
+# OLM OperatorGroup for the openshift-nfd namespace on PROD.
+# Copy name and targetNamespaces exactly from:
+#   oc get operatorgroup -n openshift-nfd -o yaml
+# (or run ../export-prod.sh, which writes this file for you).
+# When NFD is installed from the console, OLM names it something like
+# "openshift-nfd-abcde". A namespace must have exactly ONE OperatorGroup: a
+# different name here would create a second one and break the operator.
+apiVersion: operators.coreos.com/v1
+kind: OperatorGroup
+metadata:
+  name: <OPERATORGROUP_NAME>
+  namespace: openshift-nfd
+spec:
+  targetNamespaces:
+    - openshift-nfd                    # match prod; remove spec.targetNamespaces entirely if prod has none (AllNamespaces)
