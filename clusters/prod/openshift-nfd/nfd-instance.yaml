@@ -1,0 +1,9 @@
+# NodeFeatureDiscovery instance(s) from PROD: the CR that makes the operator
+# run nfd-master, nfd-worker and nfd-gc.
+# Generate this file with ../export-prod.sh. Do not hand-write it: it must
+# match the live object field for field, or the first sync changes NFD.
+#
+# Manual alternative:
+#   oc get nodefeaturediscovery -n openshift-nfd -o yaml
+# then remove status, uid, resourceVersion, generation, creationTimestamp,
+# managedFields and the kubectl.kubernetes.io/last-applied-configuration annotation.
